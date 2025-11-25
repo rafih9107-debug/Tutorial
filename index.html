@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAPI STORE TOP UP</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        .header {
+            background-color: #cc0000;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            position: relative;
+        }
+        .title {
+            background-color: #cc0000;
+            color: white;
+            padding: 0px;
+            text-align: right;
+            position: relative;
+        }
+        .header .back {
+            position: absolute;
+            left: 10px;
+            font-size: 20px;
+            color: white;
+            text-decoration: none;
+        }
+        .header .title {
+            font-size: 18px;
+            margin: 0;
+        }
+        .game-list {
+            padding: 10px;
+        }
+        .game-item {
+            background-color: white;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .game-item .info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .game-item img {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+            border-radius: 6px;
+        }
+        .game-info {
+            flex-grow: 1;
+        }
+        .game-info .name {
+            margin: 0;
+            font-size: 16px;
+        }
+        .game-info .items {
+            margin: 0;
+            color: #cc0000;
+            font-size: 12px;
+        }
+        .topup-btn {
+            background-color: #cc0000;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .topup-btn:hover {
+            background-color: #990000;
+        }
+
+        <!-- Menu top-up di dalam card -->
+        .topup-menu {
+            display: none;
+            margin-top: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+        .topup-menu button {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            margin: 4px 0;
+            border: 1px solid #ddd;
+            background: #f9f9f9;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #888;
+            cursor: not-allowed;
+        }
+
+        .topup-menu button:hover {
+            background-color: #f9f9f9;
+            border-color: #ddd;
+        }
+        
+        .mid {
+          text-align: center;
+          font-size: 20px;
+          color: #990000;
+          margin-bottom: 5px;
+          height: none;
+          width: none;
+          border-radius: 10px;
+          }
+          
+          .did {
+            text-align: center;
+            margin-bottom: 5px;
+          }
+          
+          .jirlah {
+            font-size: 20px;
+            color: #f9f9f9;
+            position: center;
+            background-color: #cc0000;
+            padding: 15px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+          }
+          
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px 0 5px 10px;
+            color: #cc0000;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 10px;
+        }
+        .grid button {
+            background-color: #cc0000; /* warna merah tetap */
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: not-allowed; /* kursor tanda tidak bisa diklik */
+            pointer-events: none; /* benar-benar nonaktif */
+        }
+        .grid button img {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 5px;
+        }
+        
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+                        /* Tombol titik tiga */
+        
+    /* Styling tombol untuk membuka/tutup menu */
+    .menu-toggle {
+      position: fixed;
+      margin-top: -18px;
+      margin-left: -18px;
+      top: 20px;
+      left: 20px;
+      right: 400px;
+      padding: 10px 20px;
+      background-color: #333;
+      color: white;
+      border: none;
+      cursor: pointer;
+      z-index: 1000;
+      transition: background-color 0.3s ease; /* Animasi perubahan warna tombol */
+    }
+
+    .menu-toggle.back {
+      background-color: #e74c3c; /* Warna merah saat tombol menjadi Back */
+    }
+
+    .menu-toggle.back:hover {
+      background-color: #c0392b; /* Warna lebih gelap saat hover */
+    }
+
+    .menu-toggle:hover {
+      background-color: #555; /* Warna lebih terang saat hover (bukan Back) */
+    }
+
+    /* Styling menu */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 250px;
+      height: 100%;
+      background-color: #2c3e50;
+      transform: translateX(-100%); /* Awalnya menu tersembunyi di kiri */
+      transition: transform 0.3s ease-in-out; /* Animasi halus */
+    }
+
+    /* Ketika menu aktif */
+    .sidebar.active {
+      transform: translateX(0); /* Menu muncul ke posisi normal */
+    }
+
+    /* Styling daftar menu */
+    .sidebar ul {
+      list-style: none;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .sidebar ul li {
+      margin: 30px 0px;
+      margin-top: 25px;
+    }
+
+    .sidebar ul li a {
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+    }
+
+    .sidebar ul li a:hover {
+      color: #3498db;
+    }
+    
+                    /* 🔳 Latar belakang blur (gelap transparan di belakang kotak) */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9998;
+        }
+
+        /* 🩶 Kotak Opening */
+        .opening1 {
+            background-color: silver;
+            color: #333;
+            width: 75%;
+            max-width: 500px;
+            max-height: 80vh;
+            padding: 30px 40px;
+            border-radius: 20px;
+            border: 3px solid red;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            position: relative;
+            z-index: 9999;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            overflow: auto;
+        }
+
+        /* ✖ Tombol X */
+        .close-btn1 {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: red;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .opening h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #b30000;
+        }
+
+        .opening p {
+            font-size: 16px;
+        }
+
+        /* ✨ Efek hilang */
+        .hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+        }
+        
+        .a0 {
+          text-align: left;
+          font-size: 25px;
+          margin-bottom: -15px;
+        }
+        
+        .a1 {
+          text-align: left;
+          font-size: 15px;
+        }
+        
+        .a2 {
+          text-align: left;
+          font-size: 14px;
+          margin-top: 15px;
+        }
+        
+        .a3 {
+          text-align: left;
+          font-size: 20px;
+          margin-top: 20px;
+        }
+        
+        .a4 {
+          text-align: left;
+          font-size: 15px;
+          margin-top: -16px;
+        }
+                
+        .a5 {
+          text-align: left;
+          font-size: 15px;
+          margin-top: -12px;
+        }
+    </style>
+</head>
+<body>
+  
+    <!-- 🌟 Overlay + Kotak Opening -->
+    <div class="overlay" id="openingOverlay1">
+        <div class="opening1" id="openingBox1">
+            <button class="close-btn1" onclick="closeOpening1()">×</button>
+            <h1>Informasi Mohon Dibaca!</h1>
+            <p class="a0">𝐈𝐧𝐟𝐨𝐦𝐚𝐬𝐢 𝐓𝐫𝐚𝐧𝐬𝐚𝐤𝐬𝐢</p>
+            
+            <p class="a1">𝐔𝐧𝐭𝐮𝐤 𝐬𝐢𝐬𝐭𝐞𝐦 𝐭𝐫𝐚𝐧𝐬𝐚𝐤𝐬𝐢 𝐦𝐚𝐬𝐢𝐡 𝐦𝐚𝐧𝐮𝐚𝐥 𝐣𝐚𝐝𝐢 𝐦𝐨𝐡𝐨𝐧 𝐡𝐮𝐛𝐮𝐧𝐠𝐢 𝐚𝐝𝐦𝐢𝐧 𝐥𝐞𝐰𝐚𝐭 𝐭𝐨𝐦𝐛𝐨𝐥 𝐤𝐢𝐫𝐢 𝐚𝐭𝐚𝐬 𝐚𝐩𝐚𝐛𝐢𝐥𝐚 𝐚𝐧𝐝𝐚 𝐦𝐚𝐮 𝐨𝐫𝐝𝐞𝐫 𝐩𝐫𝐨𝐝𝐮𝐤 𝐬𝐚𝐲𝐚.</p>
+            
+            <p class="a2">𝐀𝐝𝐦𝐢𝐧 𝐭𝐢𝐝𝐚𝐤 𝐦𝐞𝐥𝐚𝐲𝐚𝐧𝐢 𝐜𝐡𝐚𝐭 𝐥𝐞𝐰𝐚𝐭 𝐰𝐡𝐚𝐭𝐬𝐚𝐩𝐩 𝐤𝐞𝐜𝐮𝐚𝐥𝐢 𝐨𝐫𝐚𝐧𝐠-𝐨𝐫𝐚𝐧𝐠 𝐭𝐞𝐫𝐭𝐞𝐧𝐭𝐮, 𝐣𝐚𝐝𝐢 𝐚𝐩𝐚𝐛𝐢𝐥𝐚 𝐚𝐧𝐝𝐚 𝐜𝐡𝐚𝐭 𝐥𝐞𝐰𝐚𝐭 𝐰𝐡𝐚𝐭𝐬𝐚𝐩𝐩 𝐭𝐢𝐝𝐚𝐤 𝐝𝐢 𝐛𝐚𝐥𝐚𝐬 𝐦𝐨𝐡𝐨𝐧 𝐜𝐡𝐚𝐭 𝐥𝐞𝐰𝐚𝐭 𝐬𝐨𝐬𝐦𝐞𝐝 𝐥𝐚𝐢𝐧𝐧𝐲𝐚, 𝐊𝐞𝐧𝐚𝐩𝐚 𝐝𝐞𝐦𝐢𝐤𝐢𝐚𝐧 𝐦𝐢𝐧? 𝐊𝐚𝐫𝐞𝐧𝐚 𝐀𝐝𝐚 𝐛𝐞𝐛𝐞𝐫𝐚𝐩𝐚 𝐨𝐫𝐚𝐧𝐠 𝐲𝐚𝐧𝐠 𝐬𝐞𝐧𝐠𝐚𝐣𝐚 𝐦𝐚𝐮 𝐧𝐠𝐞 𝐛𝐚𝐧𝐧𝐞𝐝 𝐰𝐡𝐚𝐭𝐬𝐚𝐩𝐩 𝐦𝐢𝐦𝐢𝐧 𝐌𝐨𝐡𝐨𝐧 𝐩𝐞𝐧𝐠𝐞𝐫𝐭𝐢𝐚𝐧𝐲𝐚</p>
+            
+            <p class="a2">𝐔𝐧𝐭𝐮𝐤 𝐛𝐞𝐛𝐞𝐫𝐚𝐩𝐚 𝐦𝐞𝐧𝐮 𝐦𝐞𝐧𝐮 𝐝𝐢 𝐛𝐚𝐠𝐢𝐚𝐧 𝐩𝐚𝐤𝐞𝐭 𝐤𝐮𝐨𝐭𝐚 & 𝐩𝐫𝐚𝐛𝐚𝐲𝐚𝐫 𝐦𝐨𝐡𝐨𝐧 𝐭𝐚𝐧𝐲𝐚𝐤𝐚𝐧 𝐤𝐞 𝐚𝐝𝐦𝐢𝐧 𝐬𝐚𝐣𝐚, 𝐬𝐞𝐧𝐠𝐚𝐣𝐚 𝐭𝐢𝐝𝐚𝐤 𝐝𝐢 𝐛𝐮𝐚𝐭𝐤𝐚𝐧 𝐥𝐢𝐬𝐭 𝐤𝐚𝐫𝐞𝐧𝐚 𝐬𝐞𝐫𝐢𝐧𝐠 𝐚𝐝𝐚 𝐩𝐞𝐫𝐮𝐛𝐚𝐡𝐚𝐧 𝐡𝐚𝐫𝐠𝐚 𝐝𝐚𝐫𝐢 𝐩𝐮𝐬𝐚𝐭𝐧𝐲𝐚</p>
+            
+            <p class="a3">𝐂𝐚𝐫𝐚 𝐛𝐞𝐫 𝐭𝐫𝐚𝐧𝐬𝐚𝐤𝐬𝐢 :</p>
+            <p class="a4">𝟏. 𝐓𝐞𝐧𝐭𝐮𝐤𝐚𝐧 𝐩𝐫𝐨𝐝𝐮𝐤 𝐲𝐚𝐧𝐠 𝐦𝐚𝐮 𝐝𝐢 𝐛𝐞𝐥𝐢</p>
+            <p class="a4">𝟐. 𝐂𝐡𝐚𝐭 𝐤𝐞 𝐚𝐝𝐦𝐢𝐧 𝐥𝐞𝐰𝐚𝐭 𝐭𝐨𝐦𝐛𝐨𝐥 𝐤𝐢𝐫𝐢 𝐚𝐭𝐚𝐬 𝐛𝐢𝐬𝐚 𝐥𝐞𝐰𝐚𝐭 ( 𝐓𝐢𝐤𝐭𝐨𝐤, 𝐈𝐧𝐬𝐭𝐚𝐠𝐫𝐚𝐦, 𝐓𝐞𝐥𝐞𝐠𝐫𝐚𝐦 )</p>
+            <p class="a4">𝟑. 𝐒𝐞𝐭𝐞𝐥𝐚𝐡 𝐚𝐝𝐦𝐢𝐧 𝐦𝐞𝐫𝐞𝐬𝐩𝐨𝐧 𝐛𝐚𝐲𝐚𝐫 𝐦𝐞𝐧𝐠𝐠𝐮𝐧𝐚𝐤𝐚𝐧 𝐦𝐞𝐭𝐨𝐝𝐞 𝐭𝐫𝐚𝐧𝐬𝐟𝐞𝐫 𝐚𝐭𝐚𝐮 𝐬𝐜𝐚𝐧 𝐪𝐫𝐢𝐬 𝐦𝐞𝐥𝐚𝐥𝐮𝐢 𝐭𝐨𝐦𝐛𝐨𝐥 𝐤𝐢𝐫𝐢 𝐚𝐭𝐚𝐬</p>
+            <p class="a4">𝟒. 𝐒𝐞𝐭𝐞𝐥𝐚𝐡 𝐭𝐫𝐚𝐧𝐬𝐟𝐞𝐫 𝐤𝐢𝐫𝐢𝐦 𝐛𝐮𝐤𝐭𝐢 𝐩𝐞𝐦𝐛𝐚𝐲𝐚𝐫𝐚𝐧 𝐤𝐞 𝐚𝐝𝐦𝐢𝐧</p>
+            <p class="a4">𝟓. 𝐒𝐞𝐭𝐞𝐥𝐚𝐡 𝐚𝐝𝐦𝐢𝐧 𝐦𝐞𝐧𝐞𝐫𝐢𝐦𝐚 𝐛𝐮𝐤𝐭𝐢 𝐩𝐞𝐬𝐚𝐧𝐚𝐧 𝐚𝐤𝐚𝐧 𝐬𝐞𝐠𝐞𝐫𝐚 𝐝𝐢 𝐩𝐫𝐨𝐬𝐞𝐬 𝐬𝐞𝐜𝐞𝐩𝐚𝐭 𝐦𝐮𝐧𝐠𝐤𝐢𝐧</p>
+            
+            <p class="a0">𝐈𝐧𝐟𝐨𝐫𝐦𝐚𝐬𝐢 𝐒𝐮𝐧𝐭𝐢𝐤 𝐒𝐨𝐬𝐦𝐞𝐝</p>
+            
+            <p class="a2">𝐔𝐧𝐭𝐮𝐤 𝐦𝐞𝐧𝐮 𝐬𝐮𝐧𝐭𝐢𝐤 𝐬𝐨𝐬𝐦𝐞𝐝 𝐦𝐚𝐬𝐢𝐡 𝐚𝐝𝐚 𝐛𝐚𝐧𝐲𝐚𝐤 𝐬𝐞𝐦𝐢𝐬𝐚𝐥 𝐦𝐚𝐮 𝐨𝐫𝐝𝐞𝐫 𝐝𝐞𝐧𝐠𝐚𝐧 𝐣𝐮𝐦𝐥𝐚𝐡 / 𝐡𝐚𝐫𝐠𝐚 𝐲𝐚𝐧𝐠 𝐜𝐮𝐬𝐭𝐨𝐦 𝐛𝐢𝐬𝐚 𝐥𝐚𝐧𝐠𝐬𝐮𝐧𝐠 𝐡𝐮𝐛𝐮𝐧𝐠𝐢 𝐚𝐝𝐦𝐢𝐧 </p>
+            
+            <p class="a2">𝐒𝐮𝐧𝐭𝐢𝐤 𝐬𝐨𝐬𝐦𝐞𝐝 𝐦𝐞𝐦𝐛𝐮𝐭𝐮𝐡𝐤𝐚𝐧 𝐰𝐚𝐤𝐭𝐮 𝐮𝐧𝐭𝐮𝐤 𝐩𝐫𝐨𝐬𝐞𝐬 𝐝𝐚𝐧 𝐚𝐩𝐚𝐛𝐢𝐥𝐚 𝐝𝐚𝐥𝐚𝐦 𝟒𝟖 𝐣𝐚𝐦 𝐛𝐞𝐥𝐮𝐦 𝐦𝐚𝐬𝐮𝐤 𝐡𝐚𝐫𝐚𝐩 𝐡𝐮𝐛𝐮𝐧𝐠𝐢 𝐚𝐝𝐦𝐢𝐧 𝐚𝐠𝐚𝐫 𝐚𝐝𝐦𝐢𝐧 𝐛𝐢𝐬𝐚 𝐦𝐞𝐦𝐛𝐚𝐧𝐭𝐮 𝐮𝐧𝐭𝐮𝐤 𝐦𝐞𝐧𝐠𝐚𝐣𝐮𝐤𝐚𝐧 𝐩𝐞𝐫𝐜𝐞𝐩𝐚𝐭𝐚𝐧 𝐩𝐫𝐨𝐬𝐞𝐬</p>
+            
+            <p class="a0">𝐈𝐧𝐟𝐨𝐫𝐦𝐚𝐬𝐢 𝐍𝐨𝐤𝐨𝐬</p>
+            <p class="a2">𝐍𝐨𝐤𝐨𝐬 𝐲𝐚𝐧𝐠 𝐬𝐚𝐲𝐚 𝐣𝐮𝐚𝐥 𝐜𝐮𝐦𝐚 𝟏 𝐤𝐚𝐥𝐢 𝐯𝐞𝐫𝐢𝐟𝐢𝐤𝐚𝐬𝐢 𝐝𝐚𝐧 𝐦𝐞𝐦𝐢𝐥𝐢𝐤𝐢 𝐬𝐭𝐨𝐤 𝐲𝐚𝐧𝐠 𝐭𝐞𝐫𝐛𝐚𝐭𝐚𝐬 𝐣𝐚𝐝𝐢 𝐬𝐞𝐦𝐢𝐬𝐚𝐥 𝐚𝐧𝐝𝐚 𝐛𝐞𝐥𝐢 𝐧𝐨𝐤𝐨𝐬 𝐝𝐚𝐧 𝐚𝐝𝐚 𝐤𝐞𝐬𝐚𝐥𝐚𝐡𝐚𝐧 𝐭𝐞𝐤𝐧𝐢𝐬 𝐝𝐢 𝐚𝐧𝐝𝐚 𝐦𝐚𝐤𝐚 𝐚𝐝𝐦𝐢𝐧 𝐭𝐢𝐝𝐚𝐤 𝐛𝐞𝐫𝐡𝐚𝐤 𝐛𝐞𝐫𝐭𝐚𝐧𝐠𝐠𝐮𝐧𝐠 𝐣𝐚𝐰𝐚𝐛 𝐤𝐚𝐫𝐞𝐧𝐚 𝐢𝐭𝐮 𝐛𝐮𝐤𝐚𝐧 𝐤𝐞𝐬𝐚𝐥𝐚𝐡𝐚𝐧 𝐚𝐝𝐦𝐢𝐧</p>
+            
+            <p class="a0">𝐈𝐧𝐟𝐨𝐫𝐦𝐚𝐬𝐢 𝐒𝐜𝐫𝐢𝐩𝐭 𝐁𝐮𝐠 𝐖𝐡𝐚𝐭𝐬𝐀𝐩𝐩</p>
+            <p class="a2">𝐒𝐜𝐫𝐢𝐩𝐭 𝐛𝐮𝐠 𝐰𝐡𝐚𝐭𝐬𝐚𝐩𝐩 𝐢𝐧𝐢 𝐝𝐢𝐜𝐢𝐩𝐭𝐚𝐤𝐚𝐧 𝐝𝐞𝐧𝐠𝐚𝐧 𝐭𝐮𝐣𝐮𝐚𝐧 𝐦𝐞𝐦𝐛𝐮𝐚𝐭 𝐰𝐡𝐚𝐭𝐬𝐚𝐩𝐩 𝐩𝐞𝐧𝐢𝐩𝐮/𝐩𝐞𝐧𝐣𝐚𝐡𝐚𝐭 𝐦𝐞𝐧𝐣𝐚𝐝𝐢 𝐞𝐫𝐨𝐫 𝐣𝐞𝐧𝐢𝐬-𝐣𝐞𝐧𝐢𝐬 𝐲𝐚𝐧𝐠 𝐬𝐞𝐫𝐢𝐧𝐠 𝐚𝐝𝐚 𝐝𝐢 𝐬𝐜𝐫𝐢𝐩𝐭 𝐛𝐮𝐠 𝐰𝐡𝐚𝐭𝐬𝐚𝐩𝐩 𝐚𝐝𝐚𝐥𝐚𝐡 :</p>
+            <p class="a5">𝟏. 𝐝𝐞𝐥𝐚𝐲 = 𝐰𝐡𝐚𝐭𝐬𝐚𝐩𝐩 𝐭𝐚𝐫𝐠𝐞𝐭 𝐚𝐤𝐚𝐧 𝐦𝐞𝐧𝐣𝐚𝐝𝐢 𝐥𝐞𝐦𝐨𝐭 𝐝𝐚𝐧 𝐛𝐞𝐫𝐚𝐭</p>
+            <p class="a5">𝟐. 𝐅𝐨𝐫𝐜𝐞 𝐜𝐥𝐨𝐬𝐞 = 𝐰𝐡𝐚𝐭𝐬𝐚𝐩𝐩 𝐭𝐚𝐫𝐠𝐞𝐭 𝐤𝐞𝐭𝐢𝐤𝐚 𝐝𝐢 𝐛𝐮𝐤𝐚 𝐚𝐤𝐚𝐧 𝐦𝐞𝐧𝐭𝐚𝐥-𝐦𝐞𝐧𝐭𝐚𝐥 𝐭𝐞𝐫𝐮𝐬</p>
+            <p class="a5">𝟑. 𝐬𝐩𝐚𝐦 𝐜𝐚𝐥𝐥 = 𝐰𝐡𝐚𝐭𝐬𝐚𝐩𝐩 𝐭𝐚𝐫𝐠𝐞𝐭 𝐚𝐤𝐚𝐧 𝐦𝐞𝐧𝐠𝐚𝐥𝐚𝐦𝐢 𝐜𝐫𝐚𝐬𝐡 𝐝𝐚𝐧 𝐭𝐞𝐫𝐚𝐬𝐚 𝐥𝐞𝐦𝐨𝐭</p>
+            <p class="a5">𝟒. 𝐝𝐚𝐧 𝐥𝐚𝐢𝐧 𝐥𝐚𝐢𝐧 </p>
+            <p class="a2">𝐧𝐨𝐭𝐞 : 𝐞𝐟𝐞𝐤 𝐛𝐮𝐠 𝐭𝐢𝐝𝐚𝐤 𝐩𝐞𝐫𝐦𝐚𝐧𝐞𝐧 𝐭𝐞𝐫𝐠𝐚𝐧𝐭𝐮𝐧𝐠 𝐣𝐮𝐠𝐚 𝐬𝐚𝐦𝐚 𝐭𝐚𝐫𝐠𝐞𝐭, 𝐤𝐚𝐥𝐚𝐮 𝐭𝐚𝐫𝐠𝐞𝐭 𝐬𝐮𝐝𝐚𝐡 𝐮𝐧𝐢𝐧𝐬𝐭𝐚𝐥𝐥 𝐥𝐚𝐥𝐮 𝐝𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐮𝐥𝐚𝐧𝐠 𝐰𝐡𝐚𝐭𝐬𝐚𝐩𝐩𝐧𝐲𝐚 𝐦𝐚𝐤𝐚 𝐞𝐟𝐞𝐤 𝐛𝐮𝐠 𝐣𝐮𝐠𝐚 𝐚𝐤𝐚𝐧 𝐡𝐢𝐥𝐚𝐧𝐠, 𝐭𝐞𝐫𝐠𝐚𝐧𝐭𝐮𝐧𝐠 𝐣𝐮𝐠𝐚 𝐬𝐚𝐦𝐚 𝐝𝐞𝐯𝐢𝐜𝐞 𝐭𝐚𝐫𝐠𝐞𝐭 </p>
+        </div>
+    </div>
+
+  <!-- ini headpaling atas -->
+
+      <div class="header">
+        <h2 class="title">WEBSITE RAPI STORE</h2>
+    </div>
+    
+    <marquee class="jirlah" behavior="" direction="">𝐇𝐚𝐥𝐥𝐨 𝐊𝐚𝐤𝐚𝐤 𝐬𝐞𝐥𝐚𝐦𝐚𝐭 𝐝𝐚𝐭𝐚𝐧𝐠 𝐝𝐢 𝐰𝐞𝐛𝐬𝐢𝐭𝐞 𝐬𝐚𝐲𝐚, 𝐬𝐢𝐥𝐚𝐡𝐤𝐚𝐧 𝐥𝐢𝐡𝐚𝐭-𝐥𝐢𝐡𝐚𝐭 𝐦𝐞𝐧𝐮𝐧𝐲𝐚 𝐲𝐚 ( 𝐮𝐧𝐭𝐮𝐤 𝐬𝐞𝐥𝐮𝐫𝐮𝐡 𝐩𝐫𝐨𝐬𝐞𝐬 𝐭𝐫𝐚𝐧𝐬𝐚𝐤𝐬𝐢 𝐝𝐢𝐥𝐚𝐤𝐮𝐤𝐚𝐧 𝐬𝐞𝐜𝐚𝐫𝐚 𝐦𝐚𝐧𝐮𝐚𝐥 𝐣𝐚𝐝𝐢 𝐡𝐚𝐫𝐚𝐩 𝐡𝐮𝐛𝐮𝐧𝐠𝐢 𝐚𝐝𝐦𝐢𝐧 𝐮𝐧𝐭𝐮𝐤 𝐝𝐞𝐭𝐚𝐢𝐥 𝐭𝐫𝐚𝐧𝐬𝐚𝐤𝐬𝐢/𝐩𝐞𝐦𝐛𝐞𝐥𝐢𝐚𝐧, 𝐮𝐧𝐭𝐮𝐤 𝐦𝐞𝐧𝐮 𝐩𝐢𝐥𝐢𝐡𝐚𝐧 𝐜𝐡𝐚𝐭 𝐚𝐝𝐦𝐢𝐧 𝐚𝐝𝐚 𝐝𝐢 𝐩𝐨𝐣𝐨𝐤 𝐤𝐢𝐫𝐢 𝐚𝐭𝐚𝐬 ) 𝐓𝐞𝐫𝐢𝐦𝐚𝐤𝐚𝐬𝐢𝐡</marquee>
+
+<!-- List produk Kuota -->
+
+      <div class="section-title">Produk Paket Kuota</div>
+    <div class="grid">
+        <button disabled><img src="https://files.catbox.moe/dfwnq7.jpg" alt="Telkomsel">Telkomsel</button>
+        <button disabled><img src="https://files.catbox.moe/lvg2zp.jpg" alt="Indosat">Indosat</button>
+        <button disabled><img src="https://files.catbox.moe/h8gsx7.jpg" alt="XL/Axis">XL/Axis</button>
+        <button disabled><img src="https://files.catbox.moe/f4stl4.jpg" alt="Three">Three</button>
+    </div>
+
+<!--List produk Prabayar -->
+
+    <div class="section-title">Prabayar</div>
+    <div class="grid">
+        <button disabled><img src="https://files.catbox.moe/un9zgg.jpg" alt="Pulsa Reguler">Pulsa Reguler</button>
+        <button disabled><img src="https://files.catbox.moe/2noja3.png" alt="Telepon & SMS">Telepon & SMS</button>
+        <button disabled><img src="https://files.catbox.moe/vhi8i5.jpg" alt="Token Listrik">Token Listrik</button>
+        <button disabled><img src="https://files.catbox.moe/gqa74s.jpg" alt="TV Prabayar">TV Prabayar</button>
+        <button disabled><img src="https://files.catbox.moe/82fp8c.jpg" alt="E-Wallet">Convert E-Wallet</button>
+        <button disabled><img src="https://files.catbox.moe/w74jnw.png" alt="WiFi ID">WiFi ID</button>
+        <button disabled><img src="https://files.catbox.moe/z2tczj.jpg" alt="Create Web Payment">Create Web Payment</button>
+        <button disabled><img src="https://files.catbox.moe/u79lwp.jpg" alt="Create Logo JB">Create Logo JB</button>
+        <button disabled><img src="https://files.catbox.moe/xt6ohm.jpg" alt="Nokos">Nokos</button>
+        <button disabled><img src="https://files.catbox.moe/d44d05.jpg" alt="Script Bug">Script Bug Whatsapp</button>
+        <button disabled><img src="https://files.catbox.moe/d44d05.jpg" alt="Script Bug">Reseller Script Bug Whatsapp</button>
+        <button disabled><img src="https://files.catbox.moe/d44d05.jpg" alt="Script Bug">Owner Script Bug Whatsapp</button>
+        <button disabled><img src="https://files.catbox.moe/d44d05.jpg" alt="Script Bug">PartnerScript Bug Whatsapp</button>
+        <button disabled><img src="https://files.catbox.moe/d44d05.jpg" alt="Script Bug">Tangan Kanan Script Bug Whatsapp</button>
+        <button disabled><img src="https://files.catbox.moe/d44d05.jpg" alt="Script Bug">Moderator Script Bug Whatsapp</button>
+        <button disabled><img src="https://files.catbox.moe/d44d05.jpg" alt="Script Bug">Ceo Script Bug Whatsapp</button>
+        
+    </div>
+
+   <!--List Top Up Game -->
+
+    <div class="game-list">
+        <h3 class="section-title">Top Up Game</h3>
+
+        <div class="game-item">
+            <div class="info">
+                <img src="https://files.catbox.moe/u1diai.jpeg" alt="Mobile Legend">
+                <div class="game-info">
+                    <p class="name">Mobile Legend</p>
+                    <p class="items">⭐⭐⭐⭐⭐</p>
+                </div>
+                <button class="topup-btn" onclick="toggleMenu(this)">List Menu</button>
+            </div>
+            <div class="topup-menu">
+              <h4 class="mid">𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐌𝐞𝐧𝐮</h4>
+              <button disabled>𝐖𝐞𝐞𝐤𝐥𝐲 𝐃𝐢𝐚𝐦𝐨𝐧𝐝 𝐏𝐚𝐬𝐬 = 𝐑𝐩 𝟐𝟖.𝟓𝟎𝟎</button>
+              <button disabled>𝐖𝐞𝐞𝐤𝐥𝐲 𝐃𝐢𝐚𝐦𝐨𝐧𝐝 𝐏𝐚𝐬𝐬 𝟐𝐱 = 𝐑𝐩 𝟓𝟔.𝟓𝟎𝟎</button>
+              <button disabled>𝐖𝐞𝐞𝐤𝐥𝐲 𝐃𝐢𝐚𝐦𝐨𝐧𝐝 𝐏𝐚𝐬𝐬 𝟑𝐱 = 𝐑𝐩 𝟖𝟒.𝟓𝟎𝟎</button>
+              <button disabled>𝐖𝐞𝐞𝐤𝐥𝐲 𝐃𝐢𝐚𝐦𝐨𝐧𝐝 𝐏𝐚𝐬𝐬 𝟒𝐱 = 𝐑𝐩 𝟏𝟏𝟑.𝟎𝟎𝟎</button>
+              <button disabled>𝐖𝐞𝐞𝐤𝐥𝐲 𝐃𝐢𝐚𝐦𝐨𝐧𝐝 𝐏𝐚𝐬𝐬 𝟓𝐱 = 𝐑𝐩 𝟏𝟒𝟏.𝟎𝟎𝟎</button>
+              <h4 class="mid">𝐃𝐢𝐚𝐦𝐨𝐧𝐝 𝐌𝐞𝐧𝐮</h4>
+              <button disabled>𝟑 💎 = 𝐑𝐩 𝟏.𝟐𝟓𝟎</button>  
+              <button disabled>𝟏𝟒 💎 = 𝐑𝐩 𝟒.𝟑𝟎𝟎</button> 
+              <button disabled>𝟏𝟗 💎 = 𝐑𝐩 𝟓.𝟖𝟎𝟎</button>  
+              <button disabled>𝟐𝟐 💎 = 𝐑𝐩 𝟔.𝟕𝟓𝟎</button>  
+              <button disabled>𝟐𝟖 💎 = 𝐑𝐩 𝟖.𝟑𝟎𝟎</button>  
+              <button disabled>𝟑𝟔 💎 = 𝐑𝐩 𝟏𝟎.𝟓𝟎𝟎</button>  
+              <button disabled>𝟒𝟒 💎 = 𝐑𝐩 𝟏𝟐.𝟐𝟎𝟎</button>  
+              <button disabled>𝟓𝟗 💎 = 𝐑𝐩 𝟏𝟔.𝟎𝟎𝟎</button>  
+              <button disabled>𝟕𝟒 💎 = 𝐑𝐩 𝟐𝟎.𝟑𝟎𝟎</button>  
+              <button disabled>𝟖𝟓 💎 = 𝐑𝐩 𝟐𝟐.𝟕𝟎𝟎</button>  
+              <button disabled>𝟖𝟔 💎 = 𝐑𝐩 𝟐𝟑.𝟎𝟎𝟎</button>
+              <button disabled>𝟏𝟏𝟐 💎 = 𝐑𝐩 𝟐𝟗.𝟗𝟎𝟎</button>  
+              <button disabled>𝟏𝟒𝟎 💎 = 𝐑𝐩 𝟑𝟕.𝟓𝟎𝟎</button>  
+              <button disabled>𝟏𝟕𝟎 💎 = 𝐑𝐩 𝟒𝟒.𝟗𝟎𝟎</button>  
+              <button disabled>𝟏𝟕𝟐 💎 = 𝐑𝐩 𝟒𝟓.𝟓𝟎𝟎</button>  
+              <button disabled>𝟏𝟖𝟓 💎 = 𝐑𝐩 𝟒𝟖.𝟗𝟎𝟎</button>  
+              <button disabled>𝟐𝟐𝟐 💎 = 𝐑𝐩 𝟓𝟕.𝟕𝟎𝟎</button>  
+              <button disabled>𝟐𝟒𝟎 💎 = 𝐑𝐩 𝟔𝟐.𝟓𝟎𝟎</button>  
+              <button disabled>𝟐𝟖𝟒 💎 = 𝐑𝐩 𝟕𝟒.𝟓𝟎𝟎</button>  
+              <button disabled>𝟐𝟗𝟔 💎 = 𝐑𝐩 𝟕𝟔.𝟕𝟎𝟎</button>  
+              <button disabled>𝟑𝟎𝟎 💎 = 𝐑𝐩 𝟕𝟕.𝟐𝟎𝟎</button>  
+              <button disabled>𝟑𝟒𝟒 💎 = 𝐑𝐩 𝟗𝟎.𝟎𝟎𝟎</button>
+              <button disabled>𝟑𝟓𝟓 💎 = 𝐑𝐩 𝟗𝟐.𝟐𝟓𝟎</button>  
+              <button disabled>𝟑𝟕𝟎 💎 = 𝐑𝐩 𝟗𝟔.𝟐𝟓𝟎</button>  
+              <button disabled>𝟒𝟎𝟖 💎 = 𝐑𝐩 𝟏𝟎𝟔.𝟏𝟎𝟎</button>  
+              <button disabled>𝟒𝟐𝟗 💎 = 𝐑𝐩 𝟏𝟏𝟐.𝟎𝟎𝟎</button>  
+              <button disabled>𝟓𝟏𝟒 💎 = 𝐑𝐩 𝟏𝟑𝟒.𝟎𝟎𝟎</button>  
+              <button disabled>𝟓𝟔𝟖 💎 = 𝐑𝐩 𝟏𝟒𝟔.𝟎𝟎𝟎</button>  
+              <button disabled>𝟔𝟎𝟎 💎 = 𝐑𝐩 𝟏𝟓𝟓.𝟐𝟓𝟎</button>  
+              <button disabled>𝟕𝟎𝟔 💎 = 𝐑𝐩 𝟏𝟖𝟐.𝟓𝟎𝟎</button>
+              <button disabled>𝟖𝟕𝟓 💎 = 𝐑𝐩 𝟐𝟐𝟐.𝟎𝟎𝟎</button>  
+              <button disabled>𝟗𝟔𝟑 💎 = 𝐑𝐩 𝟐𝟑𝟗.𝟕𝟎𝟎</button>  
+              <button disabled>𝟏𝟎𝟓𝟎 💎 = 𝐑𝐩 𝟐𝟔𝟎.𝟓𝟎𝟎</button>
+              <button disabled>𝟏𝟏𝟓𝟗 💎 = 𝐑𝐩 𝟐𝟖𝟖.𝟓𝟎𝟎</button>
+              <button disabled>𝟏𝟐𝟐𝟎 💎 = 𝐑𝐩 𝟑𝟎𝟒.𝟓𝟎𝟎</button>
+              <button disabled>𝟏𝟒𝟏𝟐 💎 = 𝐑𝐩 𝟑𝟓𝟓.𝟎𝟎𝟎</button>
+              <button disabled>𝟐𝟎𝟏𝟎 💎 = 𝐑𝐩 𝟒𝟕𝟔.𝟎𝟎𝟎</button>
+             <button disabled>𝟐𝟏𝟗𝟓 💎 = 𝐑𝐩 𝟓𝟐𝟐.𝟎𝟎𝟎</button> 
+            <button disabled>𝟐𝟑𝟖𝟎 💎 = 𝐑𝐩 𝟓𝟕𝟎.𝟓𝟎𝟎</button>  
+            <button disabled>𝟐𝟔𝟐𝟓 💎 = 𝐑𝐩 𝟔𝟑𝟐.𝟓𝟎𝟎</button>  
+            <button disabled>𝟐𝟗𝟎𝟏 💎 = 𝐑𝐩 𝟕𝟎𝟐.𝟓𝟎𝟎</button>  
+            <button disabled>𝟑𝟎𝟕𝟑 💎 = 𝐑𝐩 𝟕𝟑𝟕.𝟓𝟎𝟎</button>  
+            <button disabled>𝟑𝟒𝟓𝟑 💎 = 𝐑𝐩 𝟖𝟑𝟒.𝟓𝟎𝟎</button>  
+            <button disabled>𝟑𝟔𝟖𝟖 💎 = 𝐑𝐩 𝟖𝟗𝟒.𝟎𝟎𝟎</button>  
+           <button disabled>𝟒𝟑𝟗𝟒 💎 = 𝐑𝐩 𝟏.𝟎𝟓𝟎.𝟎𝟎𝟎</button>
+            </div>
+        </div>
+
+        <div class="game-item">
+            <div class="info">
+                <img src="https://files.catbox.moe/17hyu8.jpeg" alt="Free Fire">
+                <div class="game-info">
+                    <p class="name">Free Fire</p>
+                    <p class="items">⭐⭐⭐⭐⭐</p>
+                </div>
+                <button class="topup-btn" onclick="toggleMenu(this)">List Menu</button>
+            </div>
+            <div class="topup-menu">
+              <h4 class="mid">𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐌𝐞𝐧𝐮</h4>
+              <button disabled>𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐌𝐢𝐧𝐠𝐠𝐮𝐚𝐧  = 𝐑𝐩 𝟐𝟔.𝟎𝟎𝟎</button>
+              <button disabled>𝐅𝐫𝐞𝐞 𝐅𝐢𝐫𝐞 𝐁𝐨𝐨𝐲𝐚𝐡 𝐏𝐚𝐬𝐬 𝐂𝐚𝐫𝐝 = 𝐑𝐩 𝟒𝟏.𝟓𝟎𝟎</button>
+              <button disabled>𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐌𝐢𝐧𝐠𝐠𝐮𝐚𝐧 𝟐𝐱 = 𝐑𝐩 𝟓𝟑.𝟎𝟎𝟎</button>
+              <button disabled>𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐁𝐮𝐥𝐚𝐧𝐚𝐧  = 𝐑𝐩 𝟕𝟔.𝟎𝟎𝟎</button>
+              <button disabled>𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐌𝐢𝐧𝐠𝐠𝐮𝐚𝐧 𝟑𝐱 = 𝐑𝐩 𝟕𝟖.𝟓𝟎𝟎</button>
+              <button disabled>𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐌𝐢𝐧𝐠𝐠𝐮𝐚𝐧 𝟒𝐱 = 𝐑𝐩 𝟏𝟎𝟔.𝟎𝟎𝟎</button>
+              <button disabled>𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐌𝐢𝐧𝐠𝐠𝐮𝐚𝐧 𝟓𝐱 = 𝐑𝐩 𝟏𝟑𝟏.𝟎𝟎𝟎</button>
+              <button disabled>𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐁𝐮𝐥𝐚𝐧𝐚𝐧 𝟐𝐱 = 𝐑𝐩 𝟏𝟓𝟕.𝟎𝟎𝟎</button>
+              <button disabled>𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐁𝐮𝐥𝐚𝐧𝐚𝐧 𝟑𝐱 = 𝐑𝐩 𝟐𝟑𝟑.𝟎𝟎𝟎</button>
+              <button disabled>𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐁𝐮𝐥𝐚𝐧𝐚𝐧 𝟒𝐱 = 𝐑𝐩 𝟑𝟏𝟎.𝟎𝟎𝟎</button>
+              <button disabled>𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐁𝐮𝐥𝐚𝐧𝐚𝐧 𝟓𝐱 = 𝐑𝐩 𝟑𝟖𝟕.𝟎𝟎𝟎</button>
+            <h4 class="mid">𝐃𝐢𝐚𝐦𝐨𝐧𝐝 𝐌𝐞𝐧𝐮</h4>
+            <button disabled>𝟓 💎 = 𝐑𝐩 𝟏.𝟎𝟎𝟎</button>
+            <button disabled>𝟏𝟐 💎 = 𝐑𝐩 𝟐.𝟎𝟎𝟎</button>
+            <button disabled>𝟐𝟎 💎 = 𝐑𝐩 𝟑.𝟓𝟎𝟎</button>
+            <button disabled>𝟐𝟓 💎 = 𝐑𝐩 𝟒.𝟏𝟎𝟎</button>
+            <button disabled>𝟑𝟎 💎 = 𝐑𝐩 𝟒.𝟗𝟎𝟎</button>
+            <button disabled>𝟓𝟎 💎 = 𝐑𝐩 𝟔.𝟓𝟎𝟎</button>
+            <button disabled>𝟓𝟓 💎 = 𝐑𝐩 𝟕.𝟑𝟎𝟎</button>
+            <button disabled>𝟕𝟎 💎 = 𝐑𝐩 𝟗.𝟎𝟎𝟎</button>
+            <button disabled>𝟖𝟎 💎 = 𝐑𝐩 𝟏𝟎.𝟓𝟎𝟎</button>
+            <button disabled>𝟏𝟎𝟎 💎 = 𝐑𝐩 𝟏𝟑.𝟓𝟎𝟎</button>
+            <button disabled>𝟏𝟐𝟎 💎 = 𝐑𝐩 𝟏𝟓.𝟎𝟎𝟎</button>
+            <button disabled>𝟏𝟒𝟎 💎 = 𝐑𝐩 𝟏𝟕.𝟓𝟎𝟎</button>
+            <button disabled>𝟏𝟒𝟓 💎 =  𝐑𝐩 𝟏𝟖.𝟓𝟎𝟎</button>
+            <button disabled>𝟏𝟓𝟎 💎 =  𝐑𝐩 𝟏𝟗.𝟎𝟎𝟎</button>  
+            <button disabled>𝟏𝟔𝟎 💎 =  𝐑𝐩𝟐𝟎.𝟓𝟎𝟎</button>
+            <button disabled>𝟐𝟎𝟎 💎 =  𝐑𝐩 𝟐𝟓.𝟐𝟎𝟎</button>  
+            <button disabled>𝟐𝟏𝟎 💎 =  𝐑𝐩 𝟐𝟔.𝟎𝟎𝟎</button>  
+            <button disabled>𝟐𝟓𝟎 💎 =  𝐑𝐩 𝟑𝟏.𝟓𝟎𝟎</button>
+            <button disabled>𝟐𝟖𝟎 💎 =  𝐑𝐩 𝟑𝟒.𝟓𝟎𝟎</button> 
+            <button disabled>𝟑𝟎𝟎 💎 =   𝐑𝐩 𝟑𝟕.𝟎𝟎𝟎</button>  
+            <button disabled>𝟑𝟓𝟓 💎 =   𝐑𝐩 𝟒𝟑.𝟓𝟎𝟎</button>  
+            <button disabled>𝟒𝟎𝟎 💎 =  𝐑𝐩 𝟒𝟖.𝟓𝟎𝟎</button>
+            <button disabled>𝟒𝟐𝟓 💎 = 𝐑𝐩 𝟓𝟎.𝟓𝟎𝟎</button>  
+            <button disabled>𝟒𝟕𝟓 💎 = 𝐑𝐩 𝟓𝟔.𝟓𝟎𝟎</button>  
+            <button disabled>𝟓𝟎𝟎 💎 = 𝐑𝐩 𝟔𝟎.𝟓𝟎𝟎</button>
+            <button disabled>𝟓𝟏𝟎 💎 = 𝐑𝐩 𝟔𝟐.𝟓𝟎𝟎</button> 
+            <button disabled>𝟓𝟒𝟓 💎 = 𝐑𝐩 𝟔𝟓.𝟓𝟎𝟎</button> 
+            <button disabled>𝟔𝟑𝟓 💎 = 𝐑𝐩 𝟕𝟓.𝟓𝟎𝟎</button>
+            <button disabled>𝟕𝟐𝟎 💎 = 𝐑𝐩 𝟖𝟒.𝟎𝟎𝟎</button>  
+            <button disabled>𝟖𝟎𝟎 💎 = 𝐑𝐩 𝟗𝟒.𝟓𝟎𝟎</button>  
+            <button disabled>𝟗𝟑𝟎 💎 = 𝐑𝐩 𝟏𝟏𝟏.𝟎𝟎𝟎</button>  
+            <button disabled>𝟏𝟎𝟎𝟎 💎 = 𝐑𝐩 𝟏𝟏𝟖.𝟎𝟎𝟎</button>  
+            <button disabled>𝟏𝟎𝟕𝟓 💎 = 𝐑𝐩 𝟏𝟐𝟖.𝟎𝟎𝟎</button>
+            <button disabled>𝟏𝟒𝟓𝟎 💎 = 𝐑𝐩 𝟏𝟕𝟎.𝟎𝟎𝟎</button>
+            <button disabled>𝟏𝟖𝟎𝟎 💎 = 𝐑𝐩 𝟐𝟏𝟏.𝟎𝟎𝟎</button> 
+            <button disabled>𝟐𝟎𝟎𝟎 💎 = 𝐑𝐩 𝟐𝟑𝟒.𝟎𝟎𝟎</button>  
+            <button disabled>𝟐𝟏𝟖𝟎 💎 = 𝐑𝐩 𝟑𝟎𝟑.𝟎𝟎𝟎</button>
+            <button disabled>𝟐𝟐𝟏𝟎 💎 = 𝐑𝐩 𝟐𝟔𝟏.𝟎𝟎𝟎</button> 
+            <button disabled>𝟐𝟐𝟖𝟎 💎 = 𝐑𝐩 𝟐𝟔𝟖.𝟓𝟎𝟎</button>
+            <button disabled>𝟐𝟑𝟓𝟓 💎 = 𝐑𝐩 𝟐𝟕𝟖.𝟓𝟎𝟎</button>  
+            <button disabled>𝟐𝟕𝟐𝟎 💎 = 𝐑𝐩 𝟑𝟏𝟖.𝟎𝟎𝟎</button>  
+            <button disabled>𝟑𝟔𝟒𝟎 💎 = 𝐑𝐩 𝟒𝟐𝟑.𝟓𝟎𝟎</button>
+            <button disabled>𝟒𝟎𝟎𝟎 💎 = 𝐑𝐩 𝟒𝟔𝟑.𝟓𝟎𝟎</button> 
+            <button disabled>𝟒𝟕𝟐𝟎 💎 = 𝐑𝐩 𝟓𝟒𝟑.𝟓𝟎𝟎</button>
+            </div>
+        </div>
+
+        <div class="game-item">
+            <div class="info">
+                <img src="https://files.catbox.moe/n391b5.jpg" alt="PUBG Mobile">
+                <div class="game-info">
+                    <p class="name">Magic Chess Go Go</p>
+                    <p class="items">⭐⭐⭐⭐⭐</p>
+                </div>
+                <button class="topup-btn" onclick="toggleMenu(this)">List Menu</button>
+            </div>
+            <div class="topup-menu">
+              <h4 class="mid">𝐃𝐢𝐚𝐦𝐨𝐧𝐝 𝐌𝐞𝐧𝐮</h4>
+              <button disabled>𝟓 💎 = 𝐑𝐩 𝟏.𝟔𝟎𝟎</button>  
+              <button disabled>𝟏𝟐 💎 = 𝐑𝐩 𝟒.𝟎𝟎𝟎</button>  
+              <button disabled>𝟏𝟗 💎 = 𝐑𝐩 𝟔.𝟎𝟎𝟎</button>  
+              <button disabled>𝟐𝟖 💎 = 𝐑𝐩 𝟖.𝟓𝟎𝟎</button>  
+              <button disabled>𝟒𝟒 💎 = 𝐑𝐩 𝟏𝟏.𝟑𝟎𝟎</button>  
+              <button disabled>𝟖𝟓 💎 = 𝐑𝐩 𝟐𝟏.𝟎𝟎𝟎</button>  
+              <button disabled>𝟏𝟕𝟎 💎 = 𝐑𝐩 𝟒𝟎.𝟓𝟎𝟎</button>  
+              <button disabled>𝟐𝟗𝟔 💎 = 𝐑𝐩 𝟔𝟖.𝟎𝟎𝟎</button>  
+              <button disabled>𝟒𝟎𝟖 💎 = 𝐑𝐩 𝟗𝟏.𝟎𝟎𝟎</button>  
+              <button disabled>𝟓𝟔𝟖 💎 = 𝐑𝐩 𝟏𝟐𝟓.𝟎𝟎𝟎</button>  
+              <button disabled>𝟖𝟕𝟓 💎 = 𝐑𝐩 𝟏𝟗𝟓.𝟎𝟎𝟎</button>  
+              <button disabled>𝟐.𝟎𝟏𝟎 💎 = 𝐑𝐩 𝟒𝟑𝟓.𝟎𝟎𝟎</button>
+            </div>
+        </div>
+
+        <div class="game-item">
+            <div class="info">
+                <img src="https://files.catbox.moe/mheve5.jpg" alt="PUBG Mobile">
+                <div class="game-info">
+                    <p class="name">Honor Of King</p>
+                    <p class="items">⭐⭐⭐⭐⭐</p>
+                </div>
+                <button class="topup-btn" onclick="toggleMenu(this)">List Menu</button>
+            </div>
+            <div class="topup-menu">
+  <h4 class="mid">𝐓𝐨𝐤𝐞𝐧 𝐌𝐞𝐧𝐮</h4>
+  <button disabled>𝟏𝟔 𝐓𝐨𝐤𝐞𝐧𝐬 = 𝐑𝐩 𝟑.𝟓𝟎𝟎</button>
+  <button disabled>𝟖𝟎 𝐓𝐨𝐤𝐞𝐧𝐬 = 𝐑𝐩 𝟏𝟓.𝟎𝟎𝟎</button>
+  <button disabled>𝟐𝟒𝟎 𝐓𝐨𝐤𝐞𝐧𝐬 = 𝐑𝐩 𝟒𝟑.𝟑𝟎𝟎</button>
+  <button disabled>𝟒𝟎𝟎 𝐓𝐨𝐤𝐞𝐧𝐬 = 𝐑𝐩 𝟕𝟏.𝟓𝟎𝟎</button>
+  <button disabled>𝟓𝟔𝟎 𝐓𝐨𝐤𝐞𝐧𝐬 = 𝐑𝐩 𝟏𝟎𝟏.𝟎𝟎</button>
+  <button disabled>𝟖𝟎𝟎 𝐓𝐨𝐤𝐞𝐧𝐬 = 𝐑𝐩 𝟏𝟒𝟐.𝟎𝟎𝟎</button>
+  <button disabled>𝟐𝟒𝟎𝟎 𝐓𝐨𝐤𝐞𝐧𝐬 = 𝐑𝐩 𝟒𝟐𝟓.𝟎𝟎𝟎</button>
+  <button disabled>𝟒𝟎𝟎𝟎 𝐓𝐨𝐤𝐞𝐧𝐬 = 𝐑𝐩 𝟕𝟎𝟕.𝟎𝟎𝟎</button>
+            </div>
+        </div>
+        
+        <div class="game-item">
+            <div class="info">
+                <img src="https://files.catbox.moe/z5j5uw.jpg" alt="PUBG Mobile">
+                <div class="game-info">
+                    <p class="name">Blood Strike</p>
+                    <p class="items">⭐⭐⭐⭐⭐</p>
+                </div>
+                <button class="topup-btn" onclick="toggleMenu(this)">List Menu</button>
+            </div>
+            <div class="topup-menu">
+<h4 class="mid">𝐌𝐞𝐦𝐛𝐞𝐫𝐬𝐡𝐢𝐩 𝐌𝐞𝐧𝐮</h4>
+<button disabled>𝐋𝐞𝐯𝐞𝐥 𝐔𝐩 𝐏𝐚𝐬𝐬 = 𝐑𝐩 𝟐𝟕.𝟎𝟎𝟎</button>
+<button disabled>𝐒𝐭𝐫𝐢𝐤𝐞 𝐏𝐚𝐬𝐬 𝐄𝐥𝐢𝐭𝐞 = 𝐑𝐩 𝟓𝟑.𝟎𝟎𝟎</button>
+<button disabled>𝐒𝐭𝐫𝐢𝐤𝐞 𝐏𝐚𝐬𝐬 𝐄𝐥𝐢𝐭𝐞+ = 𝐑𝐩 𝟏𝟏𝟖.𝟎𝟎𝟎</button>
+<h4 class="mid">𝐆𝐨𝐥𝐝 𝐌𝐞𝐧𝐮</h4>
+<button disabled>𝟏𝟎𝟎 𝐆𝐨𝐥𝐝 = 𝐑𝐩 𝟏𝟏.𝟎𝟎𝟎</button>
+<button disabled>𝟑𝟎𝟎 𝐆𝐨𝐥𝐝 = 𝐑𝐩 𝟑𝟐.𝟓𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎 𝐆𝐨𝐥𝐝 = 𝐑𝐩 𝟓𝟒.𝟎𝟎𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐆𝐨𝐥𝐝 = 𝐑𝐩 𝟏𝟎𝟕.𝟎𝟎𝟎</button>
+<button disabled>𝟐.𝟎𝟎𝟎 𝐆𝐨𝐥𝐝 = 𝐑𝐩 𝟐𝟏𝟒.𝟎𝟎𝟎</button>
+<button disabled>𝟓.𝟎𝟎𝟎 𝐆𝐨𝐥𝐝 = 𝐑𝐩 𝟓𝟐𝟗.𝟎𝟎𝟎</button>
+            </div>
+        </div>
+                
+        <div class="game-item">
+            <div class="info">
+                <img src="https://files.catbox.moe/1v6dne.jpeg" alt="PUBG Mobile">
+                <div class="game-info">
+                    <p class="name">PUBG Mobile</p>
+                    <p class="items">⭐⭐⭐⭐⭐</p>
+                </div>
+                <button class="topup-btn" onclick="toggleMenu(this)">List Menu</button>
+            </div>
+            <div class="topup-menu">
+<h4 class="mid"> 𝐏𝐔𝐁𝐆 𝐔𝐂</h4>
+<button disabled>𝟔𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟏𝟓.𝟐𝟎𝟎</button>
+<button disabled>𝟏𝟐𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟐𝟗.𝟓𝟎𝟎</button>
+<button disabled>𝟏𝟎𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟑𝟏.𝟎𝟎𝟎</button>
+<button disabled>𝟐𝟒𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟓𝟖.𝟎𝟎𝟎</button>
+<button disabled>𝟑𝟎𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟕𝟑.𝟎𝟎𝟎</button>
+<button disabled>𝟑𝟖𝟓 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟖𝟕.𝟎𝟎𝟎</button>
+<button disabled>𝟒𝟒𝟓 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟏𝟎𝟑.𝟓𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟓 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟏𝟏𝟖.𝟎𝟎𝟎</button>
+<button disabled>𝟓𝟔𝟓 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟏𝟑𝟏.𝟎𝟎𝟎</button>
+<button disabled>𝟔𝟎𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟏𝟒𝟗.𝟎𝟎𝟎</button>
+<button disabled>𝟕𝟐𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟏𝟔𝟐.𝟓𝟎𝟎</button>
+<button disabled>𝟖𝟒𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟏𝟗𝟎.𝟎𝟎𝟎</button>
+<button disabled>𝟗𝟎𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟐𝟎𝟕.𝟎𝟎𝟎</button>
+<button disabled>𝟏𝟎𝟎𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟐𝟑𝟐.𝟓𝟎𝟎</button>
+<button disabled>𝟏𝟓𝟎𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟑𝟑𝟓.𝟓𝟎𝟎</button>
+<button disabled>𝟏𝟖𝟎𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟑𝟓𝟖.𝟎𝟎𝟎</button>
+<button disabled>𝟐𝟏𝟐𝟓 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟒𝟑𝟖.𝟎𝟎𝟎</button>
+<button disabled>𝟐𝟒𝟔𝟎 𝐔𝐂 𝐏𝐔𝐁𝐆 = 𝐑𝐩 𝟓𝟏𝟏.𝟎𝟎𝟎</button>
+            </div>
+        </div>
+        
+        
+   <div class="section-title">Suntik Sosmed</div>
+     <div class="game-item">
+            <div class="info">
+                <img src="https://files.catbox.moe/3sn256.png" alt="PUBG Mobile">
+                <div class="game-info">
+                    <p class="name">🔥Paket Fyp Tiktok🔥</p>
+                    <p class="items">⭐⭐⭐⭐⭐</p>
+                </div>
+                <button class="topup-btn" onclick="toggleMenu(this)">List Menu</button>
+            </div>
+            <div class="topup-menu">
+<button disabled>𝐏𝐀𝐊𝐄𝐓 𝐀: 𝟏.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 & 𝟓.𝟐𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟐.𝟎𝟎𝟎</button>
+<button disabled>𝐏𝐀𝐊𝐄𝐓 𝐁: 𝟑.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 & 𝟕.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟒.𝟎𝟎𝟎</button>
+<button disabled>𝐏𝐀𝐊𝐄𝐓 𝐂: 𝟒.𝟓𝟎𝟎 𝐋𝐈𝐊𝐄 & 𝟏𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟔.𝟎𝟎𝟎</button>
+<button disabled>𝐏𝐀𝐊𝐄𝐓 𝐃: 𝟕.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 & 𝟏𝟐.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟖.𝟎𝟎𝟎</button>
+<button disabled>𝐏𝐀𝐊𝐄𝐓 𝐄: 𝟗.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 & 𝟐𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟏𝟎.𝟎𝟎𝟎</button>
+<button disabled>𝐏𝐀𝐊𝐄𝐓 𝐅: 𝟏𝟐.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 & 𝟑𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟏𝟒.𝟎𝟎𝟎</button>
+<button disabled>𝐏𝐀𝐊𝐄𝐓 𝐆: 𝟏𝟓.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 & 𝟔𝟐.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟏𝟕.𝟎𝟎𝟎</button>
+<button disabled>𝐏𝐀𝐊𝐄𝐓 𝐇: 𝟐𝟎.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 & 𝟏𝟎𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟐𝟎.𝟎𝟎𝟎</button> 
+            </div>
+        </div>
+
+     <div class="game-item">
+            <div class="info">
+                <img src="https://files.catbox.moe/3sn256.png" alt="PUBG Mobile">
+                <div class="game-info">
+                    <p class="name">Suntik Tiktok</p>
+                    <p class="items">⭐⭐⭐⭐⭐</p>
+                </div>
+                <button class="topup-btn" onclick="toggleMenu(this)">List Menu</button>
+            </div>
+            <div class="topup-menu">
+<h4 class="mid">𝐒𝐮𝐧𝐭𝐢𝐤 𝐅𝐨𝐥𝐥𝐨𝐰𝐞𝐫𝐬</h4>
+<button disabled>𝟏𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟑.𝟓𝟎𝟎</button>
+<button disabled>𝟐𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟓.𝟓𝟎𝟎</button>
+<button disabled>𝟑𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟖.𝟏𝟎𝟎</button>
+<button disabled>𝟒𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟏𝟎.𝟓𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟏𝟐.𝟓𝟎𝟎</button>
+<button disabled>𝟔𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟏𝟓.𝟎𝟎𝟎</button>
+<button disabled>𝟕𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟏𝟕.𝟐𝟎𝟎</button>
+<button disabled>𝟖𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟐𝟎.𝟎𝟎𝟎</button>
+<button disabled>𝟗𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟐𝟐.𝟓𝟎𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟐𝟓.𝟎𝟎𝟎</button> 
+
+<h4 class="mid">𝐒𝐮𝐧𝐭𝐢𝐤 𝐋𝐢𝐤𝐞</h4>
+<button disabled>𝟏𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟐𝟓𝟎</button>
+<button disabled>𝟐𝟓𝟎 𝐋𝐈𝐊𝐄 = 𝟓𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟖𝟓𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟏.𝟓𝟎𝟎</button>
+<button disabled>𝟐.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟐.𝟔𝟎𝟎</button>
+<button disabled>𝟑.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟒,𝟎𝟎𝟎</button>
+<button disabled>𝟒.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟓,𝟓𝟎𝟎</button>
+<button disabled>𝟓.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟔.𝟓𝟎𝟎</button>
+<button disabled>𝟏𝟎.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟏𝟐.𝟎𝟎𝟎</button>
+
+<h4 class="mid">𝐒𝐮𝐧𝐭𝐢𝐤 𝐒𝐚𝐯𝐞</h4>
+<button disabled>𝟏𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟒𝟎𝟎</button>
+<button disabled>𝟐𝟓𝟎 𝐒𝐀𝐕𝐄 = 𝟕𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟏.𝟑𝟎𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟐,𝟓𝟎𝟎</button>
+<button disabled>𝟐.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟒,𝟔𝟎𝟎</button>
+<button disabled>𝟑.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟕.𝟓𝟎𝟎</button>
+<button disabled>𝟒.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟗.𝟎𝟎𝟎</button>
+<button disabled>𝟓.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟏𝟏.𝟓𝟎𝟎</button>
+<button disabled>𝟏𝟎.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟐𝟐.𝟓𝟎𝟎</button>
+
+<h4 class="mid">𝐒𝐮𝐧𝐭𝐢𝐤 𝐒𝐡𝐚𝐫𝐞</h4>
+<button disabled>𝟏𝟎𝟎 𝐒𝐇𝐀𝐑𝐄 = 𝟑𝟎𝟎</button>
+<button disabled>𝟐𝟎𝟎 𝐒𝐇𝐀𝐑𝐄 = 𝟔𝟎𝟎</button>
+<button disabled>𝟑𝟎𝟎 𝐒𝐇𝐀𝐑𝐄 = 𝟗𝟎𝟎</button>
+<button disabled>𝟒𝟎𝟎 𝐒𝐇𝐀𝐑𝐄 = 𝟏.𝟏𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎 𝐒𝐇𝐀𝐑𝐄 = 𝟏.𝟑𝟎𝟎</button>
+<button disabled>𝟔𝟎𝟎 𝐒𝐇𝐀𝐑𝐄 = 𝟏.𝟓𝟎𝟎</button>
+<button disabled>𝟕𝟎𝟎 𝐒𝐇𝐀𝐑𝐄 = 𝟏.𝟕𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎 𝐒𝐇𝐀𝐑𝐄 = 𝟏.𝟗𝟎𝟎</button>
+<button disabled>𝟗𝟎𝟎 𝐒𝐇𝐀𝐑𝐄 = 𝟐.𝟏𝟎𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐒𝐇𝐀𝐑𝐄 = 𝟐.𝟑𝟎𝟎</button>
+
+<h4 class="mid">𝐒𝐮𝐧𝐭𝐢𝐤 𝐂𝐨𝐦𝐦𝐞𝐧𝐭</h4>
+<button disabled>𝟏𝟎 𝐂𝐎𝐌𝐌𝐄𝐍𝐓 = 𝟓.𝟎𝟎𝟎</button>
+<button disabled>𝟐𝟎 𝐂𝐎𝐌𝐌𝐄𝐍𝐓 = 𝟒,𝟎𝟎𝟎</button>
+<button disabled>𝟑𝟎 𝐂𝐎𝐌𝐌𝐄𝐍𝐓 = 𝟏𝟒.𝟎𝟎𝟎</button>
+<button disabled>𝟒𝟎 𝐂𝐎𝐌𝐌𝐄𝐍𝐓 = 𝟏𝟕.𝟓𝟎𝟎</button>
+<button disabled>𝟓𝟎 𝐂𝐎𝐌𝐌𝐄𝐍𝐓 = 𝟐𝟐.𝟓𝟎𝟎</button>
+<button disabled>𝟏𝟎𝟎 𝐂𝐎𝐌𝐌𝐄𝐍𝐓 = 𝟒𝟒.𝟎𝟎𝟎</button>
+
+<h4 class="mid">𝐒𝐮𝐧𝐭𝐢𝐤 𝐕𝐢𝐞𝐰𝐬</h4>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟐𝟎𝟎</button>
+<button disabled>𝟑.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟒𝟎𝟎</button>
+<button disabled>𝟓.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟔𝟎𝟎</button>
+<button disabled>𝟏𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟖𝟎𝟎</button>
+<button disabled>𝟑𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟏.𝟎𝟎𝟎</button>
+<button disabled>𝟓𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟐.𝟎𝟎𝟎</button>
+<button disabled>𝟏𝟎𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟑.𝟎𝟎𝟎</button>
+<button disabled>𝟑𝟎𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟓.𝟎𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟕.𝟎𝟎𝟎</button>
+<button disabled>𝟕𝟓𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟏𝟎.𝟎𝟎𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟏𝟐.𝟓𝟎𝟎</button>
+
+            </div>
+        </div>
+        
+        <div class="game-item">
+            <div class="info">
+                <img src="https://files.catbox.moe/qgtlc5.jpeg" alt="PUBG Mobile">
+                <div class="game-info">
+                    <p class="name">Sumtik Instagram</p>
+                    <p class="items">⭐⭐⭐⭐⭐</p>
+                </div>
+                <button class="topup-btn" onclick="toggleMenu(this)">List Menu</button>
+            </div>
+            <div class="topup-menu">
+<h4 class="mid">𝐒𝐮𝐧𝐭𝐢𝐤 𝐅𝐨𝐥𝐥𝐨𝐰𝐞𝐫𝐬</h4>
+<button disabled>𝟏𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟒.𝟓𝟎𝟎</button>
+<button disabled>𝟐𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟖.𝟓𝟎𝟎</button>
+<button disabled>𝟑𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟏𝟐.𝟓𝟎𝟎</button>
+<button disabled>𝟒𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟏𝟔.𝟎𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟐𝟎.𝟎𝟎𝟎</button>
+<button disabled>𝟔𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟐𝟒.𝟎𝟎𝟎</button>
+<button disabled>𝟕𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟐𝟕.𝟎𝟎𝟎</button>
+<button disabled>𝟖𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟑𝟐.𝟎𝟎𝟎</button>
+<button disabled>𝟗𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟑𝟓.𝟎𝟎𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐅𝐎𝐋𝐋𝐎𝐖𝐄𝐑𝐒 = 𝟑𝟗.𝟓𝟎𝟎</button>
+
+<h4 class="mid">𝐒𝐮𝐧𝐭𝐢𝐤 𝐋𝐢𝐤𝐞</h4>
+<button disabled>𝟏𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟐𝟎𝟎</button>
+<button disabled>𝟐𝟓𝟎 𝐋𝐈𝐊𝐄 = 𝟒𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟓𝟎𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟏.𝟎𝟎𝟎</button>
+<button disabled>𝟐.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟐.𝟎𝟎𝟎</button>
+<button disabled>𝟑.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟑.𝟎𝟎𝟎</button>
+<button disabled>𝟒.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟒.𝟎𝟎𝟎</button>
+<button disabled>𝟓.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟓.𝟎𝟎𝟎</button>
+<button disabled>𝟏𝟎.𝟎𝟎𝟎 𝐋𝐈𝐊𝐄 = 𝟔.𝟎𝟎𝟎</button>
+
+<h4 class="mid">𝐒𝐮𝐧𝐭𝐢𝐤 𝐒𝐚𝐯𝐞</h4>
+<button disabled>𝟏𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟒𝟎𝟎</button>
+<button disabled>𝟐𝟓𝟎 𝐒𝐀𝐕𝐄 = 𝟕𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟏.𝟑𝟎𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟐.𝟎𝟎𝟎</button>
+<button disabled>𝟐.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟑.𝟓𝟎𝟎</button>
+<button disabled>𝟑.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟓.𝟓𝟎𝟎</button>
+<button disabled>𝟒.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟕.𝟓𝟎𝟎</button>
+<button disabled>𝟓.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟗.𝟎𝟎𝟎</button>
+<button disabled>𝟏𝟎.𝟎𝟎𝟎 𝐒𝐀𝐕𝐄 = 𝟏𝟓.𝟓𝟎𝟎</button>
+
+<h4 class="mid">𝐒𝐮𝐧𝐭𝐢𝐤 𝐕𝐢𝐞𝐰𝐬</h4>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟐𝟎𝟎</button>
+<button disabled>𝟑.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟒𝟎𝟎</button>
+<button disabled>𝟓.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟔𝟎𝟎</button>
+<button disabled>𝟏𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟖𝟎𝟎</button>
+<button disabled>𝟑𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟐.𝟎𝟎𝟎</button>
+<button disabled>𝟓𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟑.𝟓𝟎𝟎</button>
+<button disabled>𝟏𝟎𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟔.𝟎𝟎𝟎</button>
+<button disabled>𝟑𝟎𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟏𝟐.𝟎𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟏𝟖.𝟎𝟎𝟎</button>
+<button disabled>𝟕𝟓𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟐𝟒.𝟎𝟎𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎.𝟎𝟎𝟎 𝐕𝐈𝐄𝐖𝐒 = 𝟑𝟑.𝟎𝟎𝟎</button>
+            </div>
+        </div>
+        
+                
+        <div class="game-item">
+            <div class="info">
+                <img src="https://files.catbox.moe/4jn767.png" alt="PUBG Mobile">
+                <div class="game-info">
+                    <p class="name">Suntik Whatsapp</p>
+                    <p class="items">⭐⭐⭐⭐⭐</p>
+                </div>
+                <button class="topup-btn" onclick="toggleMenu(this)">List Menu</button>
+            </div>
+            <div class="topup-menu">
+<h4 class="mid">𝐌𝐞𝐦𝐛𝐞𝐫 𝐒𝐚𝐥𝐮𝐫𝐚𝐧</h4>
+<button disabled>𝟏𝟎𝟎 𝐌𝐄𝐌𝐁𝐄𝐑 = 𝟑.𝟓𝟎𝟎</button>
+<button disabled>𝟐𝟎𝟎 𝐌𝐄𝐌𝐁𝐄𝐑 = 𝟔.𝟓𝟎𝟎</button>
+<button disabled>𝟑𝟎𝟎 𝐌𝐄𝐌𝐁𝐄𝐑 = 𝟗.𝟓𝟎𝟎</button>
+<button disabled>𝟒𝟎𝟎 𝐌𝐄𝐌𝐁𝐄𝐑 = 𝟏𝟐.𝟓𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎 𝐌𝐄𝐌𝐁𝐄𝐑 = 𝟏𝟓.𝟓𝟎𝟎</button>
+<button disabled>𝟔𝟎𝟎 𝐌𝐄𝐌𝐁𝐄𝐑 = 𝟏𝟖.𝟓𝟎𝟎</button>
+<button disabled>𝟕𝟎𝟎 𝐌𝐄𝐌𝐁𝐄𝐑 = 𝟐𝟏.𝟓𝟎𝟎</button>
+<button disabled>𝟖𝟎𝟎 𝐌𝐄𝐌𝐁𝐄𝐑 = 𝟐𝟒.𝟓𝟎𝟎</button>
+<button disabled>𝟗𝟎𝟎 𝐌𝐄𝐌𝐁𝐄𝐑 = 𝟐𝟕.𝟓𝟎𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐌𝐄𝐌𝐁𝐄𝐑 = 𝟑𝟎.𝟓𝟎𝟎</button>
+<h4 class="mid">𝐑𝐞𝐚𝐜𝐭 𝐌𝐞𝐧𝐮</h4>
+<button disabled>𝟏𝟎𝟎 𝐑𝐄𝐀𝐂𝐓 = 𝟐.𝟓𝟎𝟎</button>
+<button disabled>𝟐𝟓𝟎 𝐑𝐄𝐀𝐂𝐓 = 𝟒.𝟓𝟎𝟎</button>
+<button disabled>𝟓𝟎𝟎 𝐑𝐄𝐀𝐂𝐓 = 𝟖.𝟓𝟎𝟎</button>
+<button disabled>𝟏.𝟎𝟎𝟎 𝐑𝐄𝐀𝐂𝐓 = 𝟏𝟔.𝟓𝟎𝟎</button>
+<button disabled>𝟐.𝟎𝟎𝟎 𝐑𝐄𝐀𝐂𝐓 = 𝟑𝟐.𝟓𝟎𝟎</button>
+<button disabled>𝟑.𝟎𝟎𝟎 𝐑𝐄𝐀𝐂𝐓 = 𝟒𝟖.𝟎𝟎𝟎</button>
+<button disabled>𝟒.𝟎𝟎𝟎 𝐑𝐄𝐀𝐂𝐓 = 𝟔𝟑.𝟎𝟎𝟎</button>
+<button disabled>𝟓.𝟎𝟎𝟎 𝐑𝐄𝐀𝐂𝐓 = 𝟕𝟖.𝟎𝟎𝟎</button>
+<button disabled>𝟏𝟎.𝟎𝟎𝟎 𝐑𝐄𝐀𝐂𝐓 = 𝟏𝟓𝟓.𝟎𝟎𝟎</button>
+            </div>
+        </div>
+        
+        
+  <!-- Tombol untuk membuka/tutup menu -->
+  <button class="menu-toggle" onclick="toggleMenu1()">☰ Menu</button>
+
+  <!-- Menu samping -->
+  <nav class="sidebar">
+    <ul>
+      <li><a href="" onclick="Beranda1()">Home</a></li>
+      <li><a href="" onclick="Admin1()">Order Via Tiktok</a></li>
+      <li><a href="" onclick="Admin2()">Order Via Telegram V1</a></li>
+      <li><a href="" onclick="Admin3()">Order Via Telegram V2</a></li>
+      <li><a href="" onclick="Admin4()">Order Via Instagram</a></li>
+      <li><a href="" onclick="Saluranwa1()">Info Via Whatsapp</a></li>
+      <li><a href="" onclick="Salurantele()">Info Via Telegram</a></li>
+      <li><a href="" onclick="Payment()">Payment</a></li>
+      <li><a href="" onclick="Masukan()">Masukan</a></li>
+   </ul>
+  </nav>
+
+  <h4 class="did">
+    &copy; RAPI STORE TOP UP
+  </h4>
+
+        <!-- Kamu bisa duplikat struktur di atas untuk game lainnya -->
+    </div>
+
+    <script>
+      
+      
+    function toggleMenu(btn) {
+        const card = btn.closest('.game-item');
+        const menu = card.querySelector('.topup-menu');
+        const allMenus = document.querySelectorAll('.topup-menu');
+        
+        // Tutup semua menu lain
+        allMenus.forEach(m => {
+            if (m !== menu) m.style.display = "none";
+        });
+        
+        // Tampilkan atau sembunyikan menu
+        menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    }
+
+    // Klik di luar -> tutup semua menu
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.game-item')) {
+            document.querySelectorAll('.topup-menu').forEach(m => m.style.display = "none");
+        }
+    });
+    
+        function toggleMenu1() {
+      const sidebar = document.querySelector('.sidebar');
+      const menuButton = document.querySelector('.menu-toggle');
+
+      // Toggle kelas active untuk menu
+      sidebar.classList.toggle('active');
+
+      // Toggle antara Menu dan Back
+      if (sidebar.classList.contains('active')) {
+        menuButton.textContent = '← Back'; // Ubah tombol menjadi Back
+        menuButton.classList.add('back'); // Tambah kelas untuk styling Back
+      } else {
+        menuButton.textContent = '☰ Menu'; // Kembali ke Menu
+        menuButton.classList.remove('back'); // Hapus kelas Back
+      }
+    }
+    
+            // Fungsi menutup opening
+        function closeOpening1() {
+            const overlay = document.getElementById("openingOverlay1");
+            const box = document.getElementById("openingBox1");
+            box.classList.add("hidden");
+            setTimeout(() => {
+                overlay.style.display = "none";
+            }, 400);
+        }
+        
+    //Function kerja 
+    function Beranda1() {
+      window.open("https://rel-site.netlify.app/","_blank");
+    }
+            
+    function Admin1() {
+      window.open("https://tiktok.com/rapistecu","_blank");
+    }
+    
+    function Admin2() {
+      window.open("https://t.me/rapistorereal","_blank");
+    }
+    
+    function Admin3() {
+      window.open("https://t.me/Rspznotdev","_blank");
+    }
+    
+    function Admin4() {
+      window.open("https://www.instagram.com/rapistecu_?igsh=eWt4NWI5c2d4ZjV2","_blank");
+    }
+    
+    function Saluranwa1() {
+      window.open("https://whatsapp.com/channel/0029VbAgTSHEAKWOBEjxFi2h","_blank");
+    }
+                
+    function Salurantele() {
+      window.open("https://t.me/rspzmodegalau","_blank");
+    }
+    
+    function Masukan() {
+      window.open("https://ngl.link/rapistecu1","_blank");
+    }
+    
+    function Payment() {
+      window.open("https://paymentrspzreal.vercel.app/","_blank");
+    }
+    
+    </script>
+</body>
+</html>
